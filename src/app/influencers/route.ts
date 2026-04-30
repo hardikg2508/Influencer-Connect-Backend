@@ -63,11 +63,15 @@ let influencers: any[] = [
   },
 ];
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': 'https://influencer-connect-nine.vercel.app',
+};
+
 export async function OPTIONS() {
   return new NextResponse(null, {
     status: 204,
     headers: {
-      'Access-Control-Allow-Origin': 'https://influencer-connect-nine.vercel.app',
+      ...CORS_HEADERS,
       'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     },
@@ -75,7 +79,7 @@ export async function OPTIONS() {
 }
 
 export async function GET() {
-  return NextResponse.json(influencers);
+  return NextResponse.json(influencers, { headers: CORS_HEADERS });
 }
 
 export async function POST(req: NextRequest) {
@@ -107,11 +111,11 @@ export async function POST(req: NextRequest) {
         : [],
     };
 
-    influencers.unshift(newInfluencer); // Add to beginning of array
+    influencers.unshift(newInfluencer);
 
-    return NextResponse.json(newInfluencer, { status: 201 });
+    return NextResponse.json(newInfluencer, { status: 201, headers: CORS_HEADERS });
   } catch (error) {
-    return NextResponse.json({ message: 'Invalid request' }, { status: 400 });
+    return NextResponse.json({ message: 'Invalid request' }, { status: 400, headers: CORS_HEADERS });
   }
 }
 
@@ -122,7 +126,7 @@ export async function PUT(req: NextRequest) {
 
     const index = influencers.findIndex(inf => inf.id === id);
     if (index === -1) {
-      return NextResponse.json({ message: 'Influencer not found' }, { status: 404 });
+      return NextResponse.json({ message: 'Influencer not found' }, { status: 404, headers: CORS_HEADERS });
     }
 
     influencers[index] = {
@@ -149,8 +153,8 @@ export async function PUT(req: NextRequest) {
         : influencers[index].rateCard,
     };
 
-    return NextResponse.json(influencers[index]);
+    return NextResponse.json(influencers[index], { headers: CORS_HEADERS });
   } catch (error) {
-    return NextResponse.json({ message: 'Invalid request' }, { status: 400 });
+    return NextResponse.json({ message: 'Invalid request' }, { status: 400, headers: CORS_HEADERS });
   }
 }

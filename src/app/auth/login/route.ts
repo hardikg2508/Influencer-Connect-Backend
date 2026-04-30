@@ -23,7 +23,7 @@ export async function OPTIONS() {
   return new NextResponse(null, {
     status: 204,
     headers: {
-      'Access-Control-Allow-Origin': 'http://localhost:3000',
+      'Access-Control-Allow-Origin': 'https://influencer-connect-nine.vercel.app',
       'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     },
@@ -36,7 +36,13 @@ export async function POST(req: NextRequest) {
   const user = USERS.find((u) => u.email === email && u.password === password);
 
   if (!user) {
-    return NextResponse.json({ message: 'Invalid email or password' }, { status: 401 });
+    return NextResponse.json(
+      { message: 'Invalid email or password' }, 
+      { 
+        status: 401,
+        headers: { 'Access-Control-Allow-Origin': 'https://influencer-connect-nine.vercel.app' }
+      }
+    );
   }
 
   const { password: _pw, ...safeUser } = user;
@@ -45,5 +51,7 @@ export async function POST(req: NextRequest) {
     accessToken: `mock-access-token-${user.id}-${Date.now()}`,
     refreshToken: `mock-refresh-token-${user.id}-${Date.now()}`,
     user: safeUser,
+  }, {
+    headers: { 'Access-Control-Allow-Origin': 'https://influencer-connect-nine.vercel.app' }
   });
 }

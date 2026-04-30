@@ -84,11 +84,15 @@ let campaigns: any[] = [
   },
 ];
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': 'https://influencer-connect-nine.vercel.app',
+};
+
 export async function OPTIONS() {
   return new NextResponse(null, {
     status: 204,
     headers: {
-      'Access-Control-Allow-Origin': 'http://localhost:3000',
+      ...CORS_HEADERS,
       'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     },
@@ -96,7 +100,7 @@ export async function OPTIONS() {
 }
 
 export async function GET() {
-  return NextResponse.json(campaigns);
+  return NextResponse.json(campaigns, { headers: CORS_HEADERS });
 }
 
 export async function POST(req: NextRequest) {
@@ -114,11 +118,11 @@ export async function POST(req: NextRequest) {
       campaignInfluencers: campaignInfluencers || [],
     };
 
-    campaigns.unshift(newCampaign); // Add to beginning
+    campaigns.unshift(newCampaign);
 
-    return NextResponse.json(newCampaign, { status: 201 });
+    return NextResponse.json(newCampaign, { status: 201, headers: CORS_HEADERS });
   } catch (error) {
-    return NextResponse.json({ message: 'Invalid request' }, { status: 400 });
+    return NextResponse.json({ message: 'Invalid request' }, { status: 400, headers: CORS_HEADERS });
   }
 }
 
@@ -129,10 +133,9 @@ export async function PUT(req: NextRequest) {
 
     const campaignIndex = campaigns.findIndex((c) => c.id === id);
     if (campaignIndex === -1) {
-      return NextResponse.json({ message: 'Campaign not found' }, { status: 404 });
+      return NextResponse.json({ message: 'Campaign not found' }, { status: 404, headers: CORS_HEADERS });
     }
 
-    // Update campaign
     campaigns[campaignIndex] = {
       ...campaigns[campaignIndex],
       title: title ?? campaigns[campaignIndex].title,
@@ -143,8 +146,8 @@ export async function PUT(req: NextRequest) {
       campaignInfluencers: campaignInfluencers ?? campaigns[campaignIndex].campaignInfluencers,
     };
 
-    return NextResponse.json(campaigns[campaignIndex]);
+    return NextResponse.json(campaigns[campaignIndex], { headers: CORS_HEADERS });
   } catch (error) {
-    return NextResponse.json({ message: 'Invalid request' }, { status: 400 });
+    return NextResponse.json({ message: 'Invalid request' }, { status: 400, headers: CORS_HEADERS });
   }
 }

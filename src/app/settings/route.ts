@@ -1,15 +1,26 @@
 import { NextResponse } from 'next/server';
 
-export async function GET() {
-  return NextResponse.json({
-    agencyName: 'InfluencerConnect Agency',
-    email: 'admin@agency.com',
-    phone: '+91 98765 43210',
-    website: 'https://influencerconnect.in',
-    gstNumber: '27AABCU9603R1ZN',
-    address: '12th Floor, One BKC, Bandra Kurla Complex, Mumbai - 400051',
-    defaultCurrency: 'INR',
-    defaultPaymentTerms: 30,
-    notificationsEnabled: true,
+const settings = {
+  agencyName: 'Influencer Connect',
+  email: 'admin@agency.com',
+  currency: 'INR',
+};
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': 'https://influencer-connect-nine.vercel.app',
+};
+
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      ...CORS_HEADERS,
+      'Access-Control-Allow-Methods': 'GET,PUT,OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    },
   });
+}
+
+export async function GET() {
+  return NextResponse.json(settings, { headers: CORS_HEADERS });
 }
