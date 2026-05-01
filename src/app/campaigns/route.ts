@@ -4,10 +4,12 @@ let campaigns: any[] = [
   {
     id: 'c-1',
     title: 'Summer Glow Collection',
+    description: 'A summer collection campaign focused on skincare and lifestyle.',
     brandName: 'Lakme India',
     status: 'ACTIVE',
     totalBudget: 250000,
     targetPlatforms: 'Instagram, YouTube',
+    deliverables: ['Instagram Reel', 'Instagram Story', 'YouTube Short'],
     campaignInfluencers: [
       {
         id: 'ci-1',
@@ -26,10 +28,12 @@ let campaigns: any[] = [
   {
     id: 'c-2',
     title: 'Fit & Fresh Campaign',
+    description: 'Promoting healthy living and organic products.',
     brandName: 'Mamaearth',
     status: 'ACTIVE',
     totalBudget: 180000,
     targetPlatforms: 'Instagram',
+    deliverables: ['Instagram Reel', 'Collab Reel'],
     campaignInfluencers: [
       {
         id: 'ci-3',
@@ -39,48 +43,11 @@ let campaigns: any[] = [
       },
       {
         id: 'ci-4',
-        stage: 'CAMPAIGN_START',
+        stage: 'CONTENT_CREATION',
         agreedRateINR: 22000,
         influencerProfile: { firstName: 'Arjun', lastName: 'Mehta', displayName: 'Arjun Mehta' },
       },
     ],
-  },
-  {
-    id: 'c-3',
-    title: 'Festive Wardrobe Haul',
-    brandName: 'Myntra',
-    status: 'ACTIVE',
-    totalBudget: 320000,
-    targetPlatforms: 'YouTube, Instagram',
-    campaignInfluencers: [
-      {
-        id: 'ci-5',
-        stage: 'OFFERED',
-        agreedRateINR: 42000,
-        influencerProfile: { firstName: 'Jane', lastName: 'Doe', displayName: 'Jane Doe' },
-      },
-      {
-        id: 'ci-6',
-        stage: 'ACCEPTED',
-        agreedRateINR: 38000,
-        influencerProfile: { firstName: 'Priya', lastName: 'Nair', displayName: 'Priya Nair' },
-      },
-      {
-        id: 'ci-7',
-        stage: 'PAYMENT_PENDING',
-        agreedRateINR: 55000,
-        influencerProfile: { firstName: 'Kabir', lastName: 'Singh', displayName: 'Kabir Singh' },
-      },
-    ],
-  },
-  {
-    id: 'c-4',
-    title: 'Tech Unboxing Series',
-    brandName: 'boAt Lifestyle',
-    status: 'DRAFT',
-    totalBudget: 120000,
-    targetPlatforms: 'YouTube',
-    campaignInfluencers: [],
   },
 ];
 
@@ -106,16 +73,18 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const data = await req.json();
-    const { title, brandName, status, totalBudget, targetPlatforms, campaignInfluencers } = data;
+    const { title, description, brandName, status, totalBudget, targetPlatforms, deliverables, campaignInfluencers } = data;
 
     const newCampaign = {
       id: `c-${Date.now()}`,
       title: title || 'Untitled Campaign',
+      description: description || '',
       brandName: brandName || 'Unknown Brand',
       status: status || 'DRAFT',
       totalBudget: totalBudget ? Number(totalBudget) : null,
       targetPlatforms: targetPlatforms || '',
-      campaignInfluencers: campaignInfluencers || [],
+      deliverables: Array.isArray(deliverables) ? deliverables : [],
+      campaignInfluencers: Array.isArray(campaignInfluencers) ? campaignInfluencers : [],
     };
 
     campaigns.unshift(newCampaign);
@@ -129,7 +98,7 @@ export async function POST(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   try {
     const data = await req.json();
-    const { id, title, brandName, status, totalBudget, targetPlatforms, campaignInfluencers } = data;
+    const { id, title, description, brandName, status, totalBudget, targetPlatforms, deliverables, campaignInfluencers } = data;
 
     const campaignIndex = campaigns.findIndex((c) => c.id === id);
     if (campaignIndex === -1) {
@@ -139,11 +108,13 @@ export async function PUT(req: NextRequest) {
     campaigns[campaignIndex] = {
       ...campaigns[campaignIndex],
       title: title ?? campaigns[campaignIndex].title,
+      description: description ?? campaigns[campaignIndex].description,
       brandName: brandName ?? campaigns[campaignIndex].brandName,
       status: status ?? campaigns[campaignIndex].status,
       totalBudget: totalBudget !== undefined ? Number(totalBudget) : campaigns[campaignIndex].totalBudget,
       targetPlatforms: targetPlatforms ?? campaigns[campaignIndex].targetPlatforms,
-      campaignInfluencers: campaignInfluencers ?? campaigns[campaignIndex].campaignInfluencers,
+      deliverables: Array.isArray(deliverables) ? deliverables : campaigns[campaignIndex].deliverables,
+      campaignInfluencers: Array.isArray(campaignInfluencers) ? campaignInfluencers : campaigns[campaignIndex].campaignInfluencers,
     };
 
     return NextResponse.json(campaigns[campaignIndex], { headers: CORS_HEADERS });
